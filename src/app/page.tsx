@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 import { AutheraLogo } from "@/components/AutheraLogo";
 
-const WHATSAPP_NUMBER = "5583998691917";
+const WHATSAPP_NUMBER = "5583996435093";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
   "Olá, equipe da Authera Labs! Vi o site e gostaria de agendar uma demonstração do AI Gateway e das soluções de segurança."
 )}`;
@@ -1306,7 +1306,7 @@ export default function Home() {
                     className="inline-flex items-center gap-2.5 px-4 py-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 text-xs font-medium transition-colors"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    Chamar agora no WhatsApp: (83) 99869-1917
+                    Iniciar conversa pelo WhatsApp
                   </a>
                 </div>
               </div>
@@ -1429,7 +1429,7 @@ export default function Home() {
               Authera Labs · CNPJ: 00.000.000/0001-00 · Conformidade LGPD
             </p>
             <p className="mt-1 text-xs text-zinc-500">
-              contato@autheralabs.com.br · (83) 99869-1917
+              contato@autheralabs.com.br · (83) 99643-5093
             </p>
           </div>
 
