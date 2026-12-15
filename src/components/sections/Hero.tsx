@@ -1,16 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  Lock,
-  CheckCircle2,
-  Play,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, Play, ShieldCheck } from "lucide-react";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 
 const FALLBACK_HERO_IMAGE =
-  "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1400&q=85";
+  "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=1600&q=85";
 
 export function Hero() {
   const [imgSrc, setImgSrc] = useState("/images/hero-executive.webp");
@@ -24,119 +19,118 @@ export function Hero() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white pt-28 pb-20 lg:pt-32 lg:pb-28 border-b border-slate-200/70">
-      {/* Brilho radial sutil no fundo claro */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 w-[560px] h-[560px] rounded-full bg-indigo-100/50 blur-3xl"
-      />
+    <section className="relative overflow-hidden bg-[#0B101E] text-white min-h-[88vh] flex items-center pt-32 pb-20 lg:pt-36 lg:pb-24">
+      {/* Plano de fundo completo com a fotografia integrada à direita */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <img
+          ref={imgRef}
+          src={imgSrc}
+          onError={() => {
+            if (imgSrc !== FALLBACK_HERO_IMAGE) {
+              setImgSrc(FALLBACK_HERO_IMAGE);
+            }
+          }}
+          alt=""
+          className="w-full h-full object-cover object-[72%_25%] opacity-75"
+        />
 
-      <div className="relative max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-          {/* Coluna Esquerda: Mensagem B2B */}
-          <MotionReveal className="lg:col-span-6 space-y-6">
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight text-slate-950 leading-[1.12]">
-              Use IA na empresa sem perder o controle dos dados.
-            </h1>
+        {/* Desfoque progressivo na esquerda para transição orgânica da foto */}
+        <div
+          className="absolute inset-0 backdrop-blur-md bg-[#0B101E]/35"
+          style={{
+            maskImage:
+              "linear-gradient(to right, black 26%, rgba(0,0,0,0.65) 48%, transparent 74%)",
+            WebkitMaskImage:
+              "linear-gradient(to right, black 26%, rgba(0,0,0,0.65) 48%, transparent 74%)",
+          }}
+        />
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              A Authera mostra quais ferramentas de IA a sua equipe usa, mascara
-              dados sensíveis antes de chegarem ao modelo e acompanha o ambiente
-              com uma equipe ao lado da TI.
-            </p>
+        {/* Degradê direcional para contraste do texto à esquerda e foto nítida à direita */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B101E] via-[#0B101E]/85 to-[#0B101E]/55 lg:bg-gradient-to-r lg:from-[#0B101E] lg:via-[#0B101E]/88 lg:to-[#0B101E]/25" />
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <a
-                href="#agendar-demo"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition"
-              >
-                Agendar demonstração
-                <ArrowRight className="w-4 h-4" />
-              </a>
+        {/* Ondas luminosas sutis na identidade Authera */}
+        <svg
+          viewBox="0 0 1440 720"
+          fill="none"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full opacity-45"
+        >
+          <defs>
+            <linearGradient id="hero-wave-grad" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0" />
+              <stop offset="45%" stopColor="#6366F1" stopOpacity="0.65" />
+              <stop offset="85%" stopColor="#38BDF8" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {[0, 14, 28, 42, 56, 70].map((offset) => (
+            <path
+              key={offset}
+              d={`M -60 ${560 + offset} C 340 ${380 - offset}, 680 ${640 + offset}, 1500 ${260 - offset}`}
+              stroke="url(#hero-wave-grad)"
+              strokeWidth="1.25"
+            />
+          ))}
+        </svg>
 
-              <a
-                href="#ecossistema"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 transition"
-              >
-                <Play className="w-3.5 h-3.5 text-indigo-600 fill-indigo-600" />
-                Testar o mascaramento
-              </a>
-            </div>
+        {/* Brilho radial índigo atrás do título */}
+        <div className="absolute -top-24 -left-24 w-[520px] h-[520px] rounded-full bg-indigo-600/20 blur-3xl" />
 
-            {/* Indicadores de governança */}
-            <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Apoio ao Art. 46 da LGPD
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Registros para auditoria
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                Algoritmos padronizados pelo NIST
-              </span>
-            </div>
-          </MotionReveal>
+        {/* Suavização longa na base para emendar sem linha com a segunda tela */}
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0B101E] via-[#0B101E]/80 to-transparent" />
+      </div>
 
-          {/* Coluna Direita: Presença Humana + Cards de Contexto */}
-          <MotionReveal delay={0.12} className="lg:col-span-6">
-            <div className="relative mx-auto max-w-lg lg:max-w-none">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-200/90 bg-slate-100 shadow-2xl shadow-slate-900/10 aspect-[4/3]">
-                <img
-                  ref={imgRef}
-                  src={imgSrc}
-                  onError={() => {
-                    if (imgSrc !== FALLBACK_HERO_IMAGE) {
-                      setImgSrc(FALLBACK_HERO_IMAGE);
-                    }
-                  }}
-                  alt="Liderança corporativa utilizando inteligência artificial com governança Authera Labs"
-                  className="w-full h-full object-cover object-center"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-950/10 to-transparent"
-                />
+      {/* Conteúdo Flutuante à Esquerda */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6">
+        <MotionReveal className="max-w-2xl space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 text-xs font-semibold backdrop-blur-xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
+            <span>Authera AI Gateway • Governança e DLP</span>
+          </div>
 
-                {/* Card Flutuante Superior: Bloqueio DLP */}
-                <div className="absolute top-4 left-4 right-4 sm:right-auto bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-4 py-3 shadow-lg">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
-                      <Lock className="w-4 h-4 text-emerald-600" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-semibold text-slate-900">
-                        Dados sensíveis mascarados
-                      </div>
-                      <div className="text-xs font-mono text-slate-500">
-                        CPF e chave de API substituídos antes do envio
-                      </div>
-                    </div>
-                  </div>
-                </div>
+          <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-white leading-[1.1]">
+            Use IA na empresa sem perder o controle dos dados.
+          </h1>
 
-                {/* Card Flutuante Inferior: Resumo Executivo */}
-                <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-4 shadow-lg">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <span className="text-xs font-semibold text-indigo-600">
-                        Authera AI Gateway
-                      </span>
-                      <p className="text-xs sm:text-sm font-medium text-slate-800 mt-0.5">
-                        Uso de IA por área, modelo e política
-                      </p>
-                    </div>
-                    <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                      Em tempo real
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </MotionReveal>
-        </div>
+          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+            A Authera mostra quais ferramentas de IA a sua equipe usa, mascara
+            dados sensíveis antes de chegarem ao modelo e acompanha o ambiente
+            com uma equipe ao lado da TI.
+          </p>
+
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <a
+              href="#agendar-demo"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-600/30 transition"
+            >
+              Agendar demonstração
+              <ArrowRight className="w-4 h-4" />
+            </a>
+
+            <a
+              href="#ecossistema"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-sm font-semibold text-white bg-white/[0.07] hover:bg-white/[0.14] border border-white/20 backdrop-blur-xs transition"
+            >
+              <Play className="w-3.5 h-3.5 text-sky-400 fill-sky-400" />
+              Testar o mascaramento
+            </a>
+          </div>
+
+          <div className="pt-5 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs text-slate-300">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-sky-400" />
+              Apoio ao Art. 46 da LGPD
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-sky-400" />
+              Registros para auditoria
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-4 h-4 text-sky-400" />
+              Algoritmos padronizados pelo NIST
+            </span>
+          </div>
+        </MotionReveal>
       </div>
     </section>
   );

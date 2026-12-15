@@ -7,9 +7,9 @@
 }
 
 html {
-  background-color: #ffffff;
-  color: #0f172a;
-  color-scheme: light;
+  background-color: #070a12;
+  color: #f8fafc;
+  color-scheme: dark;
   scroll-padding-top: 6.5rem;
   overflow-x: clip;
 }
@@ -19,19 +19,19 @@ body {
 }
 
 ::selection {
-  background-color: rgb(99 102 241 / 18%);
-  color: #1e1b4b;
+  background-color: rgb(99 102 241 / 28%);
+  color: #e0e7ff;
 }
 
 :focus-visible {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid #818cf8;
   outline-offset: 3px;
 }
 
 input,
 textarea,
 select {
-  caret-color: #4f46e5;
+  caret-color: #818cf8;
 }
 
 @media (prefers-reduced-motion: reduce) {

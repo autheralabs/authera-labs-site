@@ -6,21 +6,66 @@ import {
   Scale,
   Code2,
   Lock,
-  CheckCircle2,
   ArrowRight,
-  Layers,
+  CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 import { SOLUTIONS_TABS, SolutionId } from "@/data/siteContent";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 
-const SOLUTION_TAB_ICONS: Record<SolutionId, React.ReactNode> = {
-  lgpd: <Scale className="w-4 h-4" />,
-  engenharia: <Code2 className="w-4 h-4" />,
-  juridico: <Lock className="w-4 h-4" />,
+const SOLUTION_ICONS: Record<SolutionId, React.ReactNode> = {
+  lgpd: <Scale className="w-5 h-5" />,
+  engenharia: <Code2 className="w-5 h-5" />,
+  juridico: <Lock className="w-5 h-5" />,
 };
+
+const SOLUTION_ACCENTS: Record<
+  SolutionId,
+  {
+    line: string;
+    eyebrow: string;
+    indicator: string;
+    iconActive: string;
+    badge: string;
+    arrow: string;
+    pill: string;
+  }
+> = {
+  lgpd: {
+    line: "bg-emerald-400",
+    eyebrow: "text-emerald-300",
+    indicator: "bg-emerald-400",
+    iconActive: "text-emerald-400",
+    badge: "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
+    arrow: "text-emerald-400",
+    pill: "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
+  },
+  engenharia: {
+    line: "bg-sky-400",
+    eyebrow: "text-sky-300",
+    indicator: "bg-sky-400",
+    iconActive: "text-sky-400",
+    badge: "bg-sky-500/15 text-sky-200 border-sky-400/30",
+    arrow: "text-sky-400",
+    pill: "bg-sky-500/15 text-sky-200 border-sky-400/30",
+  },
+  juridico: {
+    line: "bg-violet-400",
+    eyebrow: "text-violet-300",
+    indicator: "bg-violet-400",
+    iconActive: "text-violet-400",
+    badge: "bg-violet-500/15 text-violet-200 border-violet-400/30",
+    arrow: "text-violet-400",
+    pill: "bg-violet-500/15 text-violet-200 border-violet-400/30",
+  },
+};
+
+const FALLBACK_SOLUTION_IMAGE =
+  "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=85";
 
 export function SolutionsSection() {
   const [activeId, setActiveId] = useState<SolutionId>("lgpd");
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const listener = (event: Event) => {
@@ -35,31 +80,74 @@ export function SolutionsSection() {
 
   const current =
     SOLUTIONS_TABS.find((tab) => tab.id === activeId) ?? SOLUTIONS_TABS[0];
+  const accent = SOLUTION_ACCENTS[activeId];
+
+  const currentImageSrc = failedImages[current.id]
+    ? FALLBACK_SOLUTION_IMAGE
+    : current.image;
 
   return (
     <section
       id="solucoes"
-      className="py-20 lg:py-28 bg-white"
+      className="relative overflow-hidden bg-[#0B101E] text-white py-24 lg:py-32"
     >
-      <div className="max-w-7xl mx-auto px-6">
-        <MotionReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-600">
-              Soluções por Área
-            </span>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
-              Proteção desenhada para cada frente da operação.
-            </h2>
-          </div>
+      {/* Foto em tela cheia com alta nitidez à direita e desfoque suave à esquerda */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={current.id}
+            src={currentImageSrc}
+            alt={current.imageAlt}
+            onError={() =>
+              setFailedImages((prev) => ({ ...prev, [current.id]: true }))
+            }
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 0.9, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full h-full object-cover object-[74%_center]"
+          />
+        </AnimatePresence>
 
-          {/* Seletor de Abas Horizontais com Sublinhado */}
+        {/* Desfoque contido na faixa esquerda, liberando nitidez total à direita */}
+        <div
+          className="absolute inset-0 backdrop-blur-md bg-[#0B101E]/25"
+          style={{
+            maskImage:
+              "linear-gradient(to right, black 18%, rgba(0,0,0,0.45) 40%, transparent 62%)",
+            WebkitMaskImage:
+              "linear-gradient(to right, black 18%, rgba(0,0,0,0.45) 40%, transparent 62%)",
+          }}
+        />
+
+        {/* Degradê escuro para leitura à esquerda e quase transparente à direita */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B101E] via-[#0B101E]/80 to-[#0B101E]/10" />
+        <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0B101E] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B101E] to-transparent" />
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
+        <MotionReveal className="max-w-2xl">
+          <div className="flex items-center gap-3">
+            <span className={`h-px w-8 transition-colors duration-500 ${accent.line}`} />
+            <span className={`text-sm font-semibold transition-colors duration-500 ${accent.eyebrow}`}>
+              Soluções por área
+            </span>
+          </div>
+          <h2 className="mt-4 font-display text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+            Proteção desenhada para cada frente da operação.
+          </h2>
+        </MotionReveal>
+
+        <div className="mt-12 lg:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
           <div
             role="tablist"
-            aria-label="Soluções por área"
-            className="flex flex-wrap items-center gap-2 sm:gap-4 border-b border-slate-200"
+            aria-label="Frentes de atuação Authera Labs"
+            className="lg:col-span-4 space-y-2 border-l border-white/15 pl-4"
           >
             {SOLUTIONS_TABS.map((tab) => {
               const isSelected = tab.id === activeId;
+              const tabAccent = SOLUTION_ACCENTS[tab.id];
               return (
                 <button
                   key={tab.id}
@@ -67,119 +155,99 @@ export function SolutionsSection() {
                   type="button"
                   aria-selected={isSelected}
                   onClick={() => setActiveId(tab.id)}
-                  className={`relative inline-flex items-center gap-2 px-3 py-3 text-sm font-display font-bold transition ${
+                  className={`relative w-full text-left py-3.5 px-3 rounded-xl flex items-center gap-3.5 transition-all ${
                     isSelected
-                      ? "text-indigo-600"
-                      : "text-slate-500 hover:text-slate-900"
+                      ? "text-white font-semibold bg-white/[0.08] backdrop-blur-xs"
+                      : "text-slate-300 hover:text-white hover:bg-white/[0.04] font-medium"
                   }`}
                 >
-                  {SOLUTION_TAB_ICONS[tab.id]}
-                  <span>{tab.tabLabel}</span>
                   {isSelected && (
                     <motion.span
-                      layoutId="solutions-tab-underline"
+                      layoutId="solutions-vertical-indicator"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full"
+                      className={`absolute -left-[17px] top-2 bottom-2 w-0.5 rounded-full ${tabAccent.indicator}`}
                     />
                   )}
+                  <span className={isSelected ? tabAccent.iconActive : "text-slate-400"}>
+                    {SOLUTION_ICONS[tab.id]}
+                  </span>
+                  <span className="font-display text-base">{tab.tabLabel}</span>
                 </button>
               );
             })}
+
+            <div className="pt-4 pl-3">
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {current.photoCaption}
+              </p>
+            </div>
           </div>
-        </MotionReveal>
 
-        {/* Painel Imersivo com Foto Humana no Fundo (Estilo Palo Alto Solutions) */}
-        <MotionReveal delay={0.08} className="mt-10">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -14 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="relative rounded-3xl overflow-hidden border border-slate-200 bg-slate-950 shadow-2xl shadow-slate-950/12 min-h-[520px] flex items-center"
-            >
-              {/* Fotografia Humana ocupando o fundo todo */}
-              <img
-                src={current.image}
-                alt={current.imageAlt}
-                className="absolute inset-0 w-full h-full object-cover object-center"
-              />
-
-              {/* Gradiente direcional: legibilidade total à esquerda, cena humana visível à direita */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/92 lg:via-slate-950/82 to-slate-950/30"
-              />
-
-              {/* Conteúdo sobreposto */}
-              <div className="relative z-10 w-full p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-                <div className="lg:col-span-7 space-y-6">
-                  <span className="inline-block px-3.5 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-500/25 text-indigo-200 border border-indigo-400/35 backdrop-blur-xs">
+          <div className="lg:col-span-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current.id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-8"
+              >
+                <div className="max-w-2xl space-y-3">
+                  <span
+                    className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border backdrop-blur-xs ${accent.badge}`}
+                  >
                     {current.badge}
                   </span>
 
-                  <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white leading-snug drop-shadow-xs">
                     {current.title}
                   </h3>
 
-                  <p className="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
+                  <p className="text-sm sm:text-base text-slate-100 leading-relaxed drop-shadow-xs">
                     {current.description}
                   </p>
+                </div>
 
-                  <ul className="space-y-3 pt-1">
-                    {current.outcomes.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2.5 text-sm text-slate-100"
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-white/20">
+                  {current.outcomes.map((outcome) => (
+                    <div key={outcome} className="space-y-2.5">
+                      <CheckCircle2 className={`w-5 h-5 ${accent.iconActive}`} />
+                      <p className="text-sm text-white leading-relaxed font-medium drop-shadow-xs">
+                        {outcome}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-slate-200 mr-1">
+                      Módulos envolvidos:
+                    </span>
+                    {current.recommendedModules.map((mod) => (
+                      <span
+                        key={mod}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border backdrop-blur-xs ${accent.pill}`}
                       >
-                        <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t border-white/15">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-xs font-mono text-slate-300">
-                        <Layers className="w-3.5 h-3.5 text-sky-400" />
-                        Módulos:
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                        {mod}
                       </span>
-                      {current.recommendedModules.map((mod) => (
-                        <span
-                          key={mod}
-                          className="px-3 py-1 rounded-full text-xs font-medium bg-white/15 backdrop-blur-md border border-white/20 text-white"
-                        >
-                          {mod}
-                        </span>
-                      ))}
-                    </div>
-
-                    <a
-                      href="#agendar-demo"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-slate-950 bg-white hover:bg-slate-100 transition"
-                    >
-                      Falar com especialista
-                      <ArrowRight className="w-4 h-4" />
-                    </a>
+                    ))}
                   </div>
-                </div>
 
-                {/* Legenda Flutuante no Canto Direito */}
-                <div className="lg:col-span-5 flex lg:justify-end">
-                  <div className="max-w-xs rounded-2xl bg-slate-950/75 backdrop-blur-md border border-white/15 p-4">
-                    <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-400">
-                      {current.tabLabel}
-                    </div>
-                    <p className="text-xs text-slate-200 mt-1 leading-relaxed">
-                      {current.photoCaption}
-                    </p>
-                  </div>
+                  <a
+                    href="#agendar-demo"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:opacity-80 transition"
+                  >
+                    Agendar conversa técnica
+                    <ArrowRight className={`w-4 h-4 ${accent.arrow}`} />
+                  </a>
                 </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </MotionReveal>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import {
   Cpu,
   ShieldCheck,
@@ -23,41 +29,61 @@ const TAB_ICONS: Record<ProductId, React.ReactNode> = {
 const TAB_THEMES: Record<
   ProductId,
   {
-    sectionBg: string;
-    patternStroke: string;
-    cardBorder: string;
-    activeTab: string;
+    glowBg: string;
+    emblemStroke: string;
+    eyebrowText: string;
+    tabActiveText: string;
+    tabUnderline: string;
     badge: string;
-    highlightText: string;
-    panelBg: string;
+    taglineText: string;
+    checkIcon: string;
+    ctaButton: string;
+    glassBorder: string;
+    scenarioActive: string;
   }
 > = {
   gateway: {
-    sectionBg: "bg-gradient-to-b from-indigo-50/75 via-white to-indigo-50/40",
-    patternStroke: "rgba(79, 70, 229, 0.08)",
-    cardBorder: "border-indigo-200/90 shadow-indigo-950/5",
-    activeTab: "bg-indigo-600 text-white border-indigo-600 shadow-sm",
-    badge: "bg-indigo-50 text-indigo-700 border-indigo-200",
-    highlightText: "text-indigo-600",
-    panelBg: "bg-indigo-50/50 border-indigo-100",
+    glowBg: "bg-sky-500/20",
+    emblemStroke: "#38BDF8",
+    eyebrowText: "text-sky-400",
+    tabActiveText: "text-sky-400",
+    tabUnderline: "bg-sky-400",
+    badge: "bg-sky-500/15 text-sky-200 border-sky-400/30",
+    taglineText: "text-sky-300",
+    checkIcon: "text-sky-400",
+    ctaButton:
+      "bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold shadow-lg shadow-sky-500/25",
+    glassBorder: "border-sky-400/25",
+    scenarioActive: "bg-sky-500 text-slate-950 border-sky-400 font-semibold",
   },
   cyberguard: {
-    sectionBg: "bg-gradient-to-b from-sky-50/80 via-white to-cyan-50/40",
-    patternStroke: "rgba(2, 132, 199, 0.09)",
-    cardBorder: "border-sky-200/90 shadow-sky-950/5",
-    activeTab: "bg-sky-700 text-white border-sky-700 shadow-sm",
-    badge: "bg-sky-50 text-sky-700 border-sky-200",
-    highlightText: "text-sky-700",
-    panelBg: "bg-sky-50/50 border-sky-100",
+    glowBg: "bg-emerald-500/20",
+    emblemStroke: "#10B981",
+    eyebrowText: "text-emerald-400",
+    tabActiveText: "text-emerald-400",
+    tabUnderline: "bg-emerald-400",
+    badge: "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
+    taglineText: "text-emerald-300",
+    checkIcon: "text-emerald-400",
+    ctaButton:
+      "bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-lg shadow-emerald-500/25",
+    glassBorder: "border-emerald-400/25",
+    scenarioActive:
+      "bg-emerald-500 text-slate-950 border-emerald-400 font-semibold",
   },
   sign: {
-    sectionBg: "bg-gradient-to-b from-violet-50/75 via-white to-purple-50/40",
-    patternStroke: "rgba(124, 58, 237, 0.08)",
-    cardBorder: "border-violet-200/90 shadow-violet-950/5",
-    activeTab: "bg-violet-600 text-white border-violet-600 shadow-sm",
-    badge: "bg-violet-50 text-violet-700 border-violet-200",
-    highlightText: "text-violet-600",
-    panelBg: "bg-violet-50/50 border-violet-100",
+    glowBg: "bg-violet-600/25",
+    emblemStroke: "#A855F7",
+    eyebrowText: "text-violet-400",
+    tabActiveText: "text-violet-400",
+    tabUnderline: "bg-violet-500",
+    badge: "bg-violet-500/15 text-violet-200 border-violet-400/30",
+    taglineText: "text-violet-300",
+    checkIcon: "text-violet-400",
+    ctaButton:
+      "bg-violet-600 hover:bg-violet-500 text-white font-semibold shadow-lg shadow-violet-600/25",
+    glassBorder: "border-violet-400/25",
+    scenarioActive: "bg-violet-600 text-white border-violet-400 font-semibold",
   },
 };
 
@@ -102,11 +128,23 @@ function sanitizePrompt(raw: string): { output: string; count: number } {
 }
 
 export function EcosystemTabs() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useState<ProductId>("gateway");
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [promptInput, setPromptInput] = useState(GATEWAY_SCENARIOS[0].prompt);
   const [protectionEnabled, setProtectionEnabled] = useState(true);
   const [verifiedDoc, setVerifiedDoc] = useState(true);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  const emblemScale = useTransform(
+    scrollYProgress,
+    [0.15, 0.5, 0.88],
+    [0.94, 1.06, 0.96]
+  );
 
   useEffect(() => {
     const listener = (event: Event) => {
@@ -128,52 +166,78 @@ export function EcosystemTabs() {
 
   return (
     <section
+      ref={sectionRef}
       id="ecossistema"
-      className={`relative overflow-hidden py-20 lg:py-28 border-y border-slate-200/80 transition-colors duration-500 ${theme.sectionBg}`}
+      className="relative overflow-x-clip bg-[#0B101E] text-white py-24 lg:py-32"
     >
-      {/* Textura geométrica sutil no fundo */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 w-full h-full"
-      >
-        <defs>
-          <pattern
-            id="ecosystem-grid-pattern"
-            width="48"
-            height="48"
-            patternUnits="userSpaceOnUse"
-          >
-            <path
-              d="M 48 0 L 0 0 0 48"
-              fill="none"
-              stroke={theme.patternStroke}
-              strokeWidth="1"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#ecosystem-grid-pattern)" />
-      </svg>
+      {/* Camada de fundo ancorada (sticky) com o emblema geométrico dinâmico */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          <div
+            className={`absolute -top-24 right-10 w-[560px] h-[560px] rounded-full blur-3xl transition-colors duration-700 ${theme.glowBg}`}
+          />
 
-      <div className="relative max-w-7xl mx-auto px-6">
+          <motion.svg
+            style={{ scale: emblemScale }}
+            viewBox="0 0 800 800"
+            className="absolute -right-16 top-1/2 -translate-y-1/2 w-[720px] h-[720px] opacity-40 transition-colors duration-700"
+          >
+            <defs>
+              <pattern
+                id="palo-stripes-pattern"
+                width="16"
+                height="16"
+                patternUnits="userSpaceOnUse"
+              >
+                <line
+                  x1="0"
+                  y1="8"
+                  x2="16"
+                  y2="8"
+                  stroke={theme.emblemStroke}
+                  strokeWidth="5"
+                />
+              </pattern>
+              <mask id="palo-emblem-mask">
+                <rect width="800" height="800" fill="black" />
+                <circle cx="400" cy="400" r="330" fill="white" />
+                <circle cx="400" cy="400" r="145" fill="black" />
+                <rect x="388" y="40" width="24" height="720" fill="black" />
+              </mask>
+            </defs>
+            <rect
+              width="800"
+              height="800"
+              fill="url(#palo-stripes-pattern)"
+              mask="url(#palo-emblem-mask)"
+            />
+          </motion.svg>
+        </div>
+      </div>
+
+      {/* Conteúdo Principal */}
+      <div className="relative z-10 max-w-7xl mx-auto px-6">
         <MotionReveal className="max-w-3xl">
-          <span className={`text-sm font-semibold ${theme.highlightText}`}>
-            Ecossistema Authera Labs
-          </span>
-          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+          <div className="flex items-center gap-3">
+            <span className={`h-px w-8 transition-colors duration-500 ${theme.tabUnderline}`} />
+            <span className={`text-sm font-semibold transition-colors duration-500 ${theme.eyebrowText}`}>
+              Ecossistema Authera Labs
+            </span>
+          </div>
+          <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
             Governar o uso de IA, monitorar o ambiente e assinar com segurança.
           </h2>
-          <p className="mt-3 text-base text-slate-600 leading-relaxed">
+          <p className="mt-3 text-base text-slate-300 leading-relaxed">
             Escolha um produto para ver como ele funciona. O sandbox do AI Gateway roda
             no seu navegador, com dados de exemplo.
           </p>
         </MotionReveal>
 
-        {/* Abas Horizontais Coloridas por Produto */}
         <MotionReveal delay={0.08} className="mt-10">
           <div
             role="tablist"
             aria-label="Produtos Authera Labs"
-            className="flex flex-wrap items-center gap-3 sm:gap-4"
+            className="flex flex-wrap items-center gap-6 sm:gap-10 border-b border-white/10"
           >
             {PRODUCTS_DATA.map((product) => {
               const isSelected = product.id === activeTab;
@@ -184,61 +248,75 @@ export function EcosystemTabs() {
                   type="button"
                   aria-selected={isSelected}
                   onClick={() => setActiveTab(product.id)}
-                  className={`inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-display font-bold border transition-all ${
+                  className={`relative pb-4 inline-flex items-center gap-2.5 text-sm sm:text-base font-display font-bold transition-colors ${
                     isSelected
-                      ? theme.activeTab
-                      : "bg-white/90 text-slate-600 border-slate-200/90 hover:text-slate-950 hover:bg-white"
+                      ? "text-white"
+                      : "text-slate-400 hover:text-slate-200"
                   }`}
                 >
-                  <span>{TAB_ICONS[product.id]}</span>
+                  <span className={isSelected ? theme.tabActiveText : "text-slate-500"}>
+                    {TAB_ICONS[product.id]}
+                  </span>
                   <span>{product.shortName}</span>
+                  {isSelected && (
+                    <motion.span
+                      layoutId="ecosystem-tab-underline"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full ${theme.tabUnderline}`}
+                    />
+                  )}
                 </button>
               );
             })}
           </div>
 
-          {/* Card Principal Branco com Acento Dinâmico */}
-          <div
-            className={`mt-6 rounded-3xl bg-white border p-6 sm:p-10 lg:p-12 shadow-xl transition-colors duration-300 ${theme.cardBorder}`}
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-              {/* Coluna Esquerda: Detalhes do Produto */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-10 lg:mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center"
+            >
               <div className="lg:col-span-5 space-y-6">
                 <div
-                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border ${theme.badge}`}
+                  className={`inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold border backdrop-blur-xs ${theme.badge}`}
                 >
                   {currentProduct.badge}
                 </div>
 
                 <div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-slate-950">
+                  <h3 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
                     {currentProduct.name}
                   </h3>
-                  <p className={`mt-2 text-base font-medium ${theme.highlightText}`}>
+                  <p className={`mt-2.5 text-base sm:text-lg font-medium ${theme.taglineText}`}>
                     {currentProduct.tagline}
                   </p>
                 </div>
 
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                   {currentProduct.description}
                 </p>
 
-                <ul className="space-y-3 pt-1">
+                <ul className="space-y-3.5 pt-1">
                   {currentProduct.highlights.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2.5 text-sm text-slate-700"
+                      className="flex items-start gap-3 text-sm text-slate-200"
                     >
-                      <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${theme.highlightText}`} />
-                      <span>{item}</span>
+                      <CheckCircle2
+                        className={`w-4 h-4 shrink-0 mt-0.5 ${theme.checkIcon}`}
+                      />
+                      <span className="leading-relaxed">{item}</span>
                     </li>
                   ))}
                 </ul>
 
-                <div className="pt-2">
+                <div className="pt-3">
                   <a
                     href="#agendar-demo"
-                    className={`inline-flex items-center gap-2 text-sm font-semibold hover:opacity-80 ${theme.highlightText}`}
+                    className={`inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm transition ${theme.ctaButton}`}
                   >
                     Agendar PoC de {currentProduct.shortName}
                     <ArrowRight className="w-4 h-4" />
@@ -246,16 +324,17 @@ export function EcosystemTabs() {
                 </div>
               </div>
 
-              {/* Coluna Direita: Sandbox / Painel Interativo */}
               <div className="lg:col-span-7">
                 {activeTab === "gateway" && (
-                  <div className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${theme.panelBg}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-indigo-200/60">
+                  <div
+                    className={`rounded-2xl bg-slate-900/75 backdrop-blur-md border p-5 sm:p-7 space-y-5 shadow-2xl ${theme.glassBorder}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-white/10">
                       <div>
-                        <span className="text-xs font-mono font-semibold text-slate-900">
+                        <span className="text-xs font-mono font-semibold text-white">
                           authera-ai-gateway • sandbox interativo
                         </span>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400 mt-0.5">
                           Simulação local no navegador • dados ilustrativos
                         </p>
                       </div>
@@ -265,13 +344,13 @@ export function EcosystemTabs() {
                         onClick={() => setProtectionEnabled((prev) => !prev)}
                         className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
                           protectionEnabled
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : "bg-amber-50 text-amber-700 border-amber-200"
+                            ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
+                            : "bg-slate-500/20 text-slate-200 border-slate-400/30"
                         }`}
                       >
                         <span
                           className={`w-2 h-2 rounded-full ${
-                            protectionEnabled ? "bg-emerald-500" : "bg-amber-500"
+                            protectionEnabled ? "bg-emerald-400" : "bg-slate-400"
                           }`}
                         />
                         {protectionEnabled
@@ -291,8 +370,8 @@ export function EcosystemTabs() {
                           }}
                           className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
                             scenarioIdx === idx
-                              ? "bg-indigo-600 text-white border-indigo-600"
-                              : "bg-white text-slate-700 border-slate-200 hover:border-indigo-300"
+                              ? theme.scenarioActive
+                              : "bg-white/[0.05] text-slate-300 border-white/15 hover:bg-white/[0.1]"
                           }`}
                         >
                           {sc.label}
@@ -304,34 +383,34 @@ export function EcosystemTabs() {
                       <div className="flex items-center justify-between text-xs">
                         <label
                           htmlFor="sandbox-prompt"
-                          className="font-semibold text-slate-700"
+                          className="font-semibold text-slate-200"
                         >
                           1. Prompt do colaborador (editável)
                         </label>
-                        <span className="text-slate-500">Entrada original</span>
+                        <span className="text-slate-400">Entrada original</span>
                       </div>
                       <textarea
                         id="sandbox-prompt"
                         rows={3}
                         value={promptInput}
                         onChange={(e) => setPromptInput(e.target.value)}
-                        className="w-full rounded-xl bg-white border border-slate-300 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-800 focus:border-indigo-500"
+                        className="w-full rounded-xl bg-slate-950/80 border border-white/15 px-3.5 py-2.5 text-xs sm:text-sm font-mono text-slate-100 focus:border-sky-400 focus:outline-none"
                       />
                     </div>
 
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-indigo-700">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-sky-300">
                           <Eye className="w-3.5 h-3.5" />
                           2. Saída enviada ao modelo de IA
                         </span>
-                        <span className="font-mono font-semibold text-emerald-700">
+                        <span className="font-mono font-semibold text-emerald-400">
                           {protectionEnabled
                             ? `${detectedCount} dado(s) protegido(s)`
                             : "0 bloqueios (modo passivo)"}
                         </span>
                       </div>
-                      <div className="rounded-xl bg-white border border-indigo-200 px-3.5 py-3 text-xs sm:text-sm font-mono text-slate-800 leading-relaxed min-h-[76px]">
+                      <div className="rounded-xl bg-sky-950/40 border border-sky-400/30 px-3.5 py-3 text-xs sm:text-sm font-mono text-sky-100 leading-relaxed min-h-[76px]">
                         {protectionEnabled ? protectedOutput : promptInput}
                       </div>
                     </div>
@@ -339,86 +418,89 @@ export function EcosystemTabs() {
                 )}
 
                 {activeTab === "cyberguard" && (
-                  <div className={`rounded-2xl border p-5 sm:p-6 space-y-4 ${theme.panelBg}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-sky-200/60">
-                      <span className="text-xs font-semibold text-slate-900">
+                  <div className="space-y-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <span className="text-xs font-semibold text-emerald-300">
                         CyberGuard: painel de alertas
                       </span>
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-white text-sky-700 border border-sky-200">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-200 border border-emerald-400/25">
                         Exemplo com dados fictícios
                       </span>
                     </div>
 
-                    <div className="space-y-3">
-                      {[
-                        {
-                          severity: "Crítico",
-                          title:
-                            "Conta acessada de outro país criou regra de encaminhamento de e-mails para fora",
-                          action:
-                            "Alerta enviado à TI com os primeiros passos. A equipe acompanha o caso no dia útil seguinte.",
-                          badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
-                        },
-                        {
-                          severity: "Atenção",
-                          title:
-                            "Envio incomum de arquivos para fora por uma conta da equipe de projetos",
-                          action:
-                            "Revisado pela equipe Authera, com ajuste de regra sugerido à TI.",
-                          badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
-                        },
-                        {
-                          severity: "Informativo",
-                          title:
-                            "2 ferramentas de IA fora da lista aprovada, em uso em 34 computadores",
-                          action:
-                            "A gestão decide: acompanhar, alertar ou bloquear.",
-                          badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
-                        },
-                      ].map((alert) => (
-                        <div
-                          key={alert.title}
-                          className="rounded-xl bg-white border border-sky-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
-                        >
-                          <div>
-                            <div className="text-sm font-semibold text-slate-900">
-                              {alert.title}
-                            </div>
-                            <div className="text-xs text-slate-600 mt-1">
-                              {alert.action}
-                            </div>
+                    {[
+                      {
+                        severity: "Crítico",
+                        title:
+                          "Conta acessada de outro país criou regra de encaminhamento de e-mails para fora",
+                        action:
+                          "Alerta enviado à TI com os primeiros passos. A equipe acompanha o caso no dia útil seguinte.",
+                        badgeClass:
+                          "bg-rose-500/15 text-rose-300 border-rose-400/30",
+                      },
+                      {
+                        severity: "Atenção",
+                        title:
+                          "Envio incomum de arquivos para fora por uma conta da equipe de projetos",
+                        action:
+                          "Revisado pela equipe Authera, com ajuste de regra sugerido à TI.",
+                        badgeClass:
+                          "bg-sky-500/15 text-sky-200 border-sky-400/30",
+                      },
+                      {
+                        severity: "Informativo",
+                        title:
+                          "2 ferramentas de IA fora da lista aprovada, em uso em 34 computadores",
+                        action:
+                          "A gestão decide: acompanhar, alertar ou bloquear.",
+                        badgeClass:
+                          "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
+                      },
+                    ].map((alert) => (
+                      <div
+                        key={alert.title}
+                        className="rounded-2xl bg-slate-900/75 backdrop-blur-md border border-emerald-400/25 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl"
+                      >
+                        <div>
+                          <div className="text-sm font-semibold text-white">
+                            {alert.title}
                           </div>
-                          <span
-                            className={`self-start sm:self-center shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold border ${alert.badgeClass}`}
-                          >
-                            {alert.severity}
-                          </span>
+                          <div className="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                            {alert.action}
+                          </div>
                         </div>
-                      ))}
-                    </div>
+                        <span
+                          className={`self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${alert.badgeClass}`}
+                        >
+                          {alert.severity}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
 
                 {activeTab === "sign" && (
-                  <div className={`rounded-2xl border p-5 sm:p-6 space-y-5 ${theme.panelBg}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-violet-200/60">
-                      <span className="text-xs font-semibold text-slate-900">
+                  <div
+                    className={`rounded-2xl bg-slate-900/75 backdrop-blur-md border p-6 sm:p-7 space-y-5 shadow-2xl ${theme.glassBorder}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-white/10">
+                      <span className="text-xs font-semibold text-white">
                         Authera Sign: validação pós-quântica
                       </span>
-                      <span className="px-2.5 py-1 rounded-full text-xs font-mono bg-white text-violet-700 border border-violet-200">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-mono bg-violet-500/15 text-violet-200 border border-violet-400/30">
                         ML-DSA-65 (NIST FIPS 204)
                       </span>
                     </div>
 
-                    <div className="rounded-xl bg-white border border-violet-100 p-4 space-y-3 shadow-xs">
+                    <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-medium text-slate-500">
+                        <span className="text-xs font-medium text-slate-400">
                           Documento assinado
                         </span>
                         <button
                           type="button"
                           onClick={() => setVerifiedDoc((prev) => !prev)}
-                          className="text-xs font-semibold text-violet-600 hover:underline"
+                          className="text-xs font-semibold text-violet-300 hover:text-violet-200 hover:underline"
                         >
                           {verifiedDoc
                             ? "Simular alteração no arquivo"
@@ -426,11 +508,11 @@ export function EcosystemTabs() {
                         </button>
                       </div>
 
-                      <div className="text-sm font-semibold text-slate-900">
+                      <div className="text-base font-semibold text-white">
                         Contrato_Fornecimento_Enterprise_2026.pdf
                       </div>
 
-                      <div className="p-3 rounded-lg bg-violet-50/50 border border-violet-100 font-mono text-xs text-slate-700 break-all">
+                      <div className="p-3.5 rounded-xl bg-slate-950/80 border border-violet-400/25 font-mono text-xs text-violet-200 break-all">
                         SHA3-512:{" "}
                         {verifiedDoc
                           ? "9f84c2a1e77b...d0418b3c9e12"
@@ -438,15 +520,15 @@ export function EcosystemTabs() {
                       </div>
 
                       <div
-                        className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium ${
+                        className={`flex items-center gap-2.5 p-3.5 rounded-xl border text-xs font-medium ${
                           verifiedDoc
-                            ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                            : "bg-rose-50 border-rose-200 text-rose-800"
+                            ? "bg-emerald-500/15 border-emerald-400/30 text-emerald-200"
+                            : "bg-rose-500/15 border-rose-400/30 text-rose-200"
                         }`}
                       >
                         {verifiedDoc ? (
                           <>
-                            <Lock className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <Lock className="w-4 h-4 text-emerald-400 shrink-0" />
                             <span>
                               Assinatura pós-quântica íntegra e verificada com carimbo
                               de tempo.
@@ -454,7 +536,7 @@ export function EcosystemTabs() {
                           </>
                         ) : (
                           <>
-                            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
                             <span>
                               Integridade violada: o hash atual não corresponde à
                               assinatura registrada.
@@ -466,8 +548,8 @@ export function EcosystemTabs() {
                   </div>
                 )}
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </AnimatePresence>
         </MotionReveal>
       </div>
     </section>
