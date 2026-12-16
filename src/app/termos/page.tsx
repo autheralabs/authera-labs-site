@@ -28,12 +28,18 @@ export default function TermosPage() {
 
           <section className="space-y-3">
             <h2 className="font-display text-xl font-bold text-slate-950">
-              1. Objeto
+              1. Objeto e Identificação
             </h2>
             <p>
-              Este site tem caráter institucional e informativo sobre as
-              soluções corporativas da <strong>Authera Labs</strong> (Authera AI
-              Gateway, Authera CyberGuard e Authera Sign).
+              Este portal é mantido por{" "}
+              <strong>AUTHERA LABS INOVA SIMPLES</strong> (&ldquo;Authera
+              Labs&rdquo;), inscrita no CNPJ sob o nº{" "}
+              <strong>66.419.793/0001-96</strong>, com sede na Rua Dr. Ricardo
+              Benetton Martins, 1.000 — Prédio 16, Parque II do Polo de Alta
+              Tecnologia (Bosque das Palmeiras), Campinas/SP, CEP 13086-510, e
+              tem caráter institucional e informativo sobre as soluções
+              corporativas Authera AI Gateway, Authera CyberGuard e Authera
+              Sign.
             </p>
           </section>
 
@@ -50,13 +56,28 @@ export default function TermosPage() {
 
           <section className="space-y-3">
             <h2 className="font-display text-xl font-bold text-slate-950">
-              3. Uso Adequado
+              3. Uso Adequado e Atendimento Automatizado
             </h2>
             <p>
-              Ao utilizar os ambientes demonstrativos e canais de contato, o
-              usuário compromete-se a não inserir informações confidenciais de
-              terceiros sem autorização e a não realizar testes automatizados de
-              carga sem acordo prévio por escrito.
+              Ao utilizar os ambientes demonstrativos, o atendimento virtual
+              (Vera) e os canais de contato, o usuário compromete-se a não
+              inserir dados pessoais sensíveis ou informações confidenciais de
+              terceiros sem autorização, bem como a não realizar testes
+              automatizados de carga sem acordo prévio por escrito. As
+              informações prestadas no atendimento automatizado têm caráter
+              informativo e devem ser validadas com nossa equipe técnica antes
+              de contratações ou implantações em produção.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-xl font-bold text-slate-950">
+              4. Foro
+            </h2>
+            <p>
+              Estes Termos são regidos pelas leis da República Federativa do
+              Brasil, ficando eleito o foro da Comarca de Campinas/SP para
+              dirimir eventuais controvérsias decorrentes de sua interpretação.
             </p>
           </section>
         </article>

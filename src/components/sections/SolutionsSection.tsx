@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Scale,
@@ -64,6 +64,7 @@ const FALLBACK_SOLUTION_IMAGE =
   "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=85";
 
 export function SolutionsSection() {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [activeId, setActiveId] = useState<SolutionId>("lgpd");
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
@@ -77,6 +78,26 @@ export function SolutionsSection() {
     window.addEventListener("authera:select-solution", listener);
     return () => window.removeEventListener("authera:select-solution", listener);
   }, []);
+
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    const total = SOLUTIONS_TABS.length;
+    if (total === 0) return;
+
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const nextIndex = (index + 1) % total;
+      setActiveId(SOLUTIONS_TABS[nextIndex].id);
+      tabRefs.current[nextIndex]?.focus();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prevIndex = (index - 1 + total) % total;
+      setActiveId(SOLUTIONS_TABS[prevIndex].id);
+      tabRefs.current[prevIndex]?.focus();
+    }
+  };
 
   const current =
     SOLUTIONS_TABS.find((tab) => tab.id === activeId) ?? SOLUTIONS_TABS[0];
@@ -145,16 +166,23 @@ export function SolutionsSection() {
             aria-label="Frentes de atuação Authera Labs"
             className="lg:col-span-4 space-y-2 border-l border-white/15 pl-4"
           >
-            {SOLUTIONS_TABS.map((tab) => {
+            {SOLUTIONS_TABS.map((tab, index) => {
               const isSelected = tab.id === activeId;
               const tabAccent = SOLUTION_ACCENTS[tab.id];
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  id={`solutions-tab-${tab.id}`}
                   role="tab"
                   type="button"
                   aria-selected={isSelected}
+                  aria-controls={`solutions-panel-${tab.id}`}
+                  tabIndex={isSelected ? 0 : -1}
                   onClick={() => setActiveId(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, index)}
                   className={`relative w-full text-left py-3.5 px-3 rounded-xl flex items-center gap-3.5 transition-all ${
                     isSelected
                       ? "text-white font-semibold bg-white/[0.08] backdrop-blur-xs"
@@ -187,6 +215,9 @@ export function SolutionsSection() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.id}
+                role="tabpanel"
+                id={`solutions-panel-${current.id}`}
+                aria-labelledby={`solutions-tab-${current.id}`}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -14 }}

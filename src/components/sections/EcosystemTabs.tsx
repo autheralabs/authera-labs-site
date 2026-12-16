@@ -129,6 +129,7 @@ function sanitizePrompt(raw: string): { output: string; count: number } {
 
 export function EcosystemTabs() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [activeTab, setActiveTab] = useState<ProductId>("gateway");
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [promptInput, setPromptInput] = useState(GATEWAY_SCENARIOS[0].prompt);
@@ -156,6 +157,26 @@ export function EcosystemTabs() {
     window.addEventListener("authera:select-product", listener);
     return () => window.removeEventListener("authera:select-product", listener);
   }, []);
+
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    index: number
+  ) => {
+    const total = PRODUCTS_DATA.length;
+    if (total === 0) return;
+
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const nextIndex = (index + 1) % total;
+      setActiveTab(PRODUCTS_DATA[nextIndex].id);
+      tabRefs.current[nextIndex]?.focus();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const prevIndex = (index - 1 + total) % total;
+      setActiveTab(PRODUCTS_DATA[prevIndex].id);
+      tabRefs.current[prevIndex]?.focus();
+    }
+  };
 
   const currentProduct =
     PRODUCTS_DATA.find((p) => p.id === activeTab) ?? PRODUCTS_DATA[0];
@@ -239,15 +260,22 @@ export function EcosystemTabs() {
             aria-label="Produtos Authera Labs"
             className="flex flex-wrap items-center gap-6 sm:gap-10 border-b border-white/10"
           >
-            {PRODUCTS_DATA.map((product) => {
+            {PRODUCTS_DATA.map((product, index) => {
               const isSelected = product.id === activeTab;
               return (
                 <button
                   key={product.id}
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  id={`ecosystem-tab-${product.id}`}
                   role="tab"
                   type="button"
                   aria-selected={isSelected}
+                  aria-controls={`ecosystem-panel-${product.id}`}
+                  tabIndex={isSelected ? 0 : -1}
                   onClick={() => setActiveTab(product.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, index)}
                   className={`relative pb-4 inline-flex items-center gap-2.5 text-sm sm:text-base font-display font-bold transition-colors ${
                     isSelected
                       ? "text-white"
@@ -273,6 +301,9 @@ export function EcosystemTabs() {
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
+              role="tabpanel"
+              id={`ecosystem-panel-${activeTab}`}
+              aria-labelledby={`ecosystem-tab-${activeTab}`}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ChevronDown,
   ShieldCheck,
@@ -37,6 +38,7 @@ const SOLUTION_ICONS: Record<SolutionId, React.ReactNode> = {
 };
 
 export function Navbar() {
+  const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -50,6 +52,15 @@ export function Navbar() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+    if (pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
   const handleSelectProduct = (productId: ProductId) => {
     setOpenMenu(null);
@@ -82,8 +93,13 @@ export function Navbar() {
     >
       {/* Barra Flutuante Fixa */}
       <div className="max-w-7xl mx-auto rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-lg shadow-slate-950/10 px-5 sm:px-7 h-16 flex items-center justify-between gap-4 transition-all">
-        {/* Logo */}
-        <Link href="/" className="shrink-0" onClick={() => setOpenMenu(null)}>
+        {/* Logo — rola suavemente ao topo quando já está na home */}
+        <Link
+          href="/"
+          aria-label="Authera Labs — Voltar ao topo"
+          className="shrink-0 cursor-pointer"
+          onClick={handleLogoClick}
+        >
           <AutheraLogo size="md" variant="light" />
         </Link>
 
@@ -211,7 +227,8 @@ export function Navbar() {
                       Segurança ponta a ponta para a era da IA
                     </h3>
                     <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                      Três camadas integradas para governar dados em modelos generativos, proteger ambientes e blindar assinaturas.
+                      Três camadas integradas para governar dados em modelos
+                      generativos, proteger ambientes e blindar assinaturas.
                     </p>
                   </div>
                   <a

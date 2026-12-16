@@ -1,41 +1,27 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { MotionReveal } from "@/components/ui/MotionReveal";
 
-const FALLBACK_HIGHLIGHT_IMAGE =
-  "https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=1600&q=85";
-
 export function VideoHighlight() {
-  const [imgSrc, setImgSrc] = useState("/images/governance-highlight.webp");
-  const imgRef = useRef<HTMLImageElement | null>(null);
-
-  useEffect(() => {
-    const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth === 0) {
-      setImgSrc(FALLBACK_HIGHLIGHT_IMAGE);
-    }
-  }, []);
-
   return (
     <section
       id="destaque"
       className="relative overflow-hidden bg-[#0B101E] text-white py-24 lg:py-32"
     >
-      {/* Foto exclusiva em tela cheia sem cortina preta */}
+      {/* Vídeo de fundo integrado ao tema escuro */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <img
-          ref={imgRef}
-          src={imgSrc}
-          onError={() => {
-            if (imgSrc !== FALLBACK_HIGHLIGHT_IMAGE) {
-              setImgSrc(FALLBACK_HIGHLIGHT_IMAGE);
-            }
-          }}
-          alt="Liderança técnica acompanhando políticas de governança e auditoria de IA"
-          className="w-full h-full object-cover object-[72%_center] opacity-80"
-        />
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="metadata"
+          className="w-full h-full object-cover object-[72%_center] opacity-75"
+        >
+          <source src="/videos/video_2.mp4.mp4" type="video/mp4" />
+        </video>
 
         <div
           className="absolute inset-0 backdrop-blur-md bg-[#0B101E]/25"

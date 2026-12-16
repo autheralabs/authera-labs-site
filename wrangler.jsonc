@@ -6,5 +6,23 @@
     "directory": "./out",
     "binding": "ASSETS"
   },
+  "routes": [
+    {
+      "pattern": "autheralabs.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.autheralabs.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "autheralabs.com.br",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.autheralabs.com.br",
+      "custom_domain": true
+    }
+  ],
   "previews": {}
 }

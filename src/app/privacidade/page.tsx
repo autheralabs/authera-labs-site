@@ -29,42 +29,70 @@ export default function PrivacidadePage() {
 
           <section className="space-y-3">
             <h2 className="font-display text-xl font-bold text-slate-950">
-              1. Compromisso com a Proteção de Dados
+              1. Identificação da Controladora
             </h2>
             <p>
-              A <strong>Authera Labs</strong> trata dados pessoais em
+              A controladora dos dados pessoais tratados neste portal é a{" "}
+              <strong>AUTHERA LABS INOVA SIMPLES</strong> (&ldquo;Authera
+              Labs&rdquo;), inscrita no CNPJ sob o nº{" "}
+              <strong>66.419.793/0001-96</strong>, com sede na Rua Dr. Ricardo
+              Benetton Martins, 1.000 — Prédio 16, Parque II do Polo de Alta
+              Tecnologia (Bosque das Palmeiras), Campinas/SP, CEP 13086-510, em
               conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº
-              13.709/2018 — LGPD), adotando medidas técnicas e administrativas
-              aptas a proteger as informações contra acessos não autorizados,
-              vazamentos ou destruição acidental.
+              13.709/2018 — LGPD).
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-display text-xl font-bold text-slate-950">
-              2. Dados Coletados e Finalidade
+              2. Dados Coletados, Finalidades e Bases Legais
             </h2>
             <p>
-              Em nosso site institucional, coletamos apenas os dados
-              fornecidos voluntariamente por você em formulários de contato ou
-              agendamento de demonstração (nome, e-mail corporativo e empresa),
-              utilizados exclusivamente para atendimento comercial e técnico.
+              Coletamos apenas os dados fornecidos voluntariamente por você nos
+              canais de contato ou agendamento de demonstração (como nome,
+              e-mail corporativo, empresa e mensagem), tratados com fundamento
+              na execução de procedimentos preliminares relacionados a contrato
+              (art. 7º, V, da LGPD) e no legítimo interesse para resposta
+              comercial e segurança da aplicação (art. 7º, IX, da LGPD).
             </p>
             <p>
               As simulações realizadas no sandbox interativo do{" "}
               <strong>Authera AI Gateway</strong> são executadas localmente no
-              seu navegador, sem envio de prompts para servidores externos.
+              seu navegador. No canal de atendimento virtual (Vera), apenas as
+              mensagens enviadas na sessão são processadas para gerar a resposta
+              técnica, sem armazenamento permanente de histórico no servidor.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-display text-xl font-bold text-slate-950">
-              3. Direitos do Titular e Contato do Encarregado (DPO)
+              3. Operadores Tecnológicos e Retenção
             </h2>
             <p>
-              Você pode solicitar confirmação de tratamento, acesso, correção ou
-              eliminação de seus dados pessoais a qualquer momento pelo canal
-              oficial:{" "}
+              Para viabilizar a hospedagem, entrega segura e atendimento deste
+              portal, contamos com operadores de infraestrutura e comunicação
+              sob obrigações contratuais de segurança e confidencialidade,
+              incluindo Cloudflare (hospedagem e roteamento de API), Groq
+              (processamento de linguagem natural no atendimento virtual),
+              Google Workspace (comunicação corporativa) e WhatsApp Business
+              (quando o contato é iniciado pelo titular).
+            </p>
+            <p>
+              Os dados de contato comercial são mantidos apenas pelo período
+              necessário ao atendimento da solicitação e ao cumprimento de
+              eventuais obrigações legais ou regulatórias. Não utilizamos
+              cookies de rastreamento publicitário de terceiros.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-xl font-bold text-slate-950">
+              4. Direitos do Titular e Canal de Privacidade
+            </h2>
+            <p>
+              Você pode solicitar confirmação de tratamento, acesso, correção,
+              anonimização ou eliminação de seus dados pessoais a qualquer
+              momento pelo canal oficial:{" "}
               <a
                 href="mailto:privacidade@autheralabs.com.br"
                 className="font-medium text-indigo-600 hover:underline"

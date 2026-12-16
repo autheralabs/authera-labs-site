@@ -37,6 +37,20 @@ function jsonResponse(body: unknown, status = 200) {
   });
 }
 
+function stripMarkdown(text: string): string {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/_(.*?)_/g, "$1")
+    .replace(/`{1,3}([^`]+)`{1,3}/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*•]\s+/gm, "")
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 async function handleChat(request: Request, env: Env): Promise<Response> {
   if (!env.GROQ_API_KEY) {
     return jsonResponse(
@@ -102,25 +116,27 @@ async function handleChat(request: Request, env: Env): Promise<Response> {
         {
           error:
             data.error?.message ||
-            "Não foi possível consultar o assistente no momento.",
+            "Não foi possível consultar o atendimento no momento.",
         },
         groqRes.status
       );
     }
 
-    const reply = data.choices?.[0]?.message?.content?.trim();
+    const rawReply = data.choices?.[0]?.message?.content?.trim();
 
-    if (!reply) {
+    if (!rawReply) {
       return jsonResponse(
-        { error: "O modelo retornou uma resposta vazia. Tente reformular." },
+        { error: "O atendimento retornou uma resposta vazia. Tente reformular." },
         502
       );
     }
 
+    const reply = stripMarkdown(rawReply);
+
     return jsonResponse({ reply });
   } catch {
     return jsonResponse(
-      { error: "Falha de comunicação com o serviço de IA." },
+      { error: "Falha de comunicação com o serviço de atendimento." },
       502
     );
   }
